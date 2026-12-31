@@ -11,4 +11,6 @@ export interface LinkStore {
      * Does not check expiry.
      */
     recordClick(code: string, now: Date): Promise<"recorded" | "not_found">;
+    /** Deletes links with `expiresAt <= now` and returns how many. Safe alongside every other operation. */
+    deleteExpired(now: Date): Promise<number>;
 }

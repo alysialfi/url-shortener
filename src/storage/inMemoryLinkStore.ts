@@ -26,4 +26,15 @@ export class InMemoryLinkStore implements LinkStore {
         if (!link.lastAccessedAt || now > link.lastAccessedAt) link.lastAccessedAt = new Date(now);
         return Promise.resolve("recorded");
     }
+
+    deleteExpired(now: Date): Promise<number> {
+        let deletedCount = 0;
+        for (const [code, link] of this.links) {
+            if (link.expiresAt <= now) {
+                this.links.delete(code);
+                deletedCount += 1;
+            }
+        }
+        return Promise.resolve(deletedCount);
+    }
 }
