@@ -135,16 +135,16 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | FR-13 | `domain/expiry` | tested |
 | FR-14 | `domain/sweep`, `storage/linkStoreContract`, `logging/sweepLog` | tested |
 | FR-15 | `http/errors` | tested |
-| NFR-1 | `http/privacy` | planned |
-| NFR-2 | `http/privacy` | planned |
-| NFR-3 | `http/timingHeader` | planned |
+| NFR-1 | `http/privacy` | tested |
+| NFR-2 | `http/privacy` | tested |
+| NFR-3 | `http/timingHeader` | tested |
 | NFR-4 | `http/concurrency`, which also proves that a deliberately broken store fails | tested |
-| NFR-5 | `http/performance` | planned |
+| NFR-5 | `http/performance` | tested |
 | NFR-6 | CI machines vary too much; measured by hand and reported in the README | no test |
 | NFR-7 | `domain/recordSize` | tested |
 | NFR-8 | `storage/linkStoreContract`, `tooling/lintRules` | tested |
 | NFR-9 | `tooling/lintRules`, plus the CI workflow itself | planned |
-| NFR-10 | `http/contract` | planned |
+| NFR-10 | `http/contract` | tested |
 
 ## 7. Change log
 
