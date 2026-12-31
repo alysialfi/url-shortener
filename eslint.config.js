@@ -13,6 +13,10 @@ export default defineConfig(
     {
         rules: {
             complexity: ["error", 10],
+            "no-restricted-properties": [
+                "error",
+                { object: "Math", property: "random", message: "Predictable. Use node:crypto instead (FR-6)." },
+            ],
         },
     },
     {

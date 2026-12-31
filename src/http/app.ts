@@ -1,16 +1,21 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { matchedRoutes } from "hono/route";
+import type { CreateLinkDependencies } from "../domain/createLink.js";
+import { handleCreateLink, limitBody } from "./createLinkHandler.js";
 import { errorResponse, type AppEnv } from "./errors.js";
 import type { Log, LogEntry } from "./logger.js";
 
-export type AppDependencies = {
+export type AppDependencies = CreateLinkDependencies & {
     log: Log;
     monotonicMicros: () => number;
+    /** Where short links are served, without a slash at the end. */
+    baseUrl: string;
 };
 
 const ALL_ROUTES = "/*";
 
-export function createApp({ log, monotonicMicros }: AppDependencies) {
+export function createApp(dependencies: AppDependencies) {
+    const { log, monotonicMicros } = dependencies;
     const app = new Hono<AppEnv>();
 
     // Runs around every request, including unknown paths and failures, so no response can miss the header or the log.
@@ -23,6 +28,7 @@ export function createApp({ log, monotonicMicros }: AppDependencies) {
     };
 
     app.use(ALL_ROUTES, measureAndLog);
+    app.post("/links", limitBody, handleCreateLink(dependencies));
 
     app.notFound((c) => errorResponse(c, "route_not_found"));
     app.onError((_error, c) => errorResponse(c, "internal_error"));

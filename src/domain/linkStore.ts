@@ -1,0 +1,9 @@
+import type { Link } from "./link.js";
+
+/** Where links are kept. Business logic owns this interface, so storage can be replaced without changing it (NFR-8). */
+export interface LinkStore {
+    /** Checks and inserts in one atomic step, so two requests can never both get the same code. */
+    insertIfAbsent(link: Link): Promise<"inserted" | "code_taken">;
+    /** Returns expired links too. Changing the result does not change the stored link. */
+    find(code: string): Promise<Link | null>;
+}
