@@ -18,4 +18,12 @@ export class InMemoryLinkStore implements LinkStore {
     find(code: string): Promise<Link | null> {
         return Promise.resolve(structuredClone(this.links.get(code) ?? null));
     }
+
+    recordClick(code: string, now: Date): Promise<"recorded" | "not_found"> {
+        const link = this.links.get(code);
+        if (!link) return Promise.resolve("not_found");
+        link.clickCount += 1;
+        if (!link.lastAccessedAt || now > link.lastAccessedAt) link.lastAccessedAt = new Date(now);
+        return Promise.resolve("recorded");
+    }
 }

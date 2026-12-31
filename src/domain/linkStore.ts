@@ -6,4 +6,9 @@ export interface LinkStore {
     insertIfAbsent(link: Link): Promise<"inserted" | "code_taken">;
     /** Returns expired links too. Changing the result does not change the stored link. */
     find(code: string): Promise<Link | null>;
+    /**
+     * Adds 1 to the click count and moves the last access time forward, never back, in one atomic step.
+     * Does not check expiry.
+     */
+    recordClick(code: string, now: Date): Promise<"recorded" | "not_found">;
 }
