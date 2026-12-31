@@ -127,18 +127,18 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | FR-5 | `http/createLink` | tested |
 | FR-6 | `domain/codeGenerator` | tested |
 | FR-7 | `domain/createLink`, `storage/linkStoreContract` | tested |
-| FR-8 | `http/redirect` | planned |
-| FR-9 | `domain/followLink`, `storage/linkStoreContract` | planned |
+| FR-8 | `http/redirect` | tested |
+| FR-9 | `domain/followLink`, `storage/linkStoreContract` | tested |
 | FR-10 | `http/redirect`, `http/stats` | planned |
-| FR-11 | `domain/followLink`, `http/redirect` | planned |
+| FR-11 | `domain/followLink`, `http/redirect` | tested |
 | FR-12 | `http/stats` | planned |
-| FR-13 | `domain/expiry` | planned |
+| FR-13 | `domain/expiry` | tested |
 | FR-14 | `domain/sweep`, `storage/linkStoreContract` | planned |
 | FR-15 | `http/errors` | tested |
 | NFR-1 | `http/privacy` | planned |
 | NFR-2 | `http/privacy` | planned |
 | NFR-3 | `http/timingHeader` | planned |
-| NFR-4 | `http/concurrency`, which also proves that a deliberately broken store fails | planned |
+| NFR-4 | `http/concurrency`, which also proves that a deliberately broken store fails | tested |
 | NFR-5 | `http/performance` | planned |
 | NFR-6 | CI machines vary too much; measured by hand and reported in the README | no test |
 | NFR-7 | `domain/recordSize` | tested |
