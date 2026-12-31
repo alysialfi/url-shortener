@@ -10,7 +10,7 @@ async function openAtOnce(store: LinkStore) {
     const { app } = createTestApp({ store });
     await app.request("/links", { method: "POST", body: JSON.stringify({ long_url: "https://example.com/" }) });
 
-    const responses = await Promise.all(Array.from({ length: REQUESTS }, () => app.request("/s/aaaaaaa")));
+    const responses = await Promise.all(Array.from({ length: REQUESTS }, async () => app.request("/s/aaaaaaa")));
 
     const redirects = responses.filter((response) => response.status === 302).length;
     return { redirects, clicks: (await store.find("aaaaaaa"))?.clickCount };

@@ -9,6 +9,7 @@ const ERRORS = {
     url_has_credentials: { status: 400, message: "long_url must not contain a username or password." },
     ttl_invalid: { status: 400, message: "ttl_seconds must be a whole number from 60 to 2592000." },
     route_not_found: { status: 404, message: "This path or method does not exist." },
+    link_not_found: { status: 404, message: "This link does not exist or has expired." },
     body_too_large: { status: 413, message: "The request body must be at most 16 KiB." },
     internal_error: { status: 500, message: "Something went wrong. Please try again later." },
     code_unavailable: { status: 503, message: "No short code is free right now. Please try again." },
