@@ -129,11 +129,11 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | FR-7 | `domain/createLink`, `storage/linkStoreContract` | tested |
 | FR-8 | `http/redirect` | tested |
 | FR-9 | `domain/followLink`, `storage/linkStoreContract` | tested |
-| FR-10 | `http/redirect`, `http/stats` | planned |
+| FR-10 | `http/redirect`, `http/stats` | tested |
 | FR-11 | `domain/followLink`, `http/redirect` | tested |
-| FR-12 | `http/stats` | planned |
+| FR-12 | `http/stats` | tested |
 | FR-13 | `domain/expiry` | tested |
-| FR-14 | `domain/sweep`, `storage/linkStoreContract` | planned |
+| FR-14 | `domain/sweep`, `storage/linkStoreContract`, `logging/sweepLog` | tested |
 | FR-15 | `http/errors` | tested |
 | NFR-1 | `http/privacy` | planned |
 | NFR-2 | `http/privacy` | planned |
