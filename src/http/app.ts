@@ -4,7 +4,7 @@ import type { CreateLinkDependencies } from "../domain/createLink.js";
 import { handleCreateLink, limitBody } from "./createLinkHandler.js";
 import { errorResponse, type AppEnv } from "./errors.js";
 import { FOLLOW_LINK_ROUTE, handleFollowLink } from "./followLinkHandler.js";
-import type { Log, LogEntry } from "./logger.js";
+import type { Log, LogEntry } from "../logging/logger.js";
 
 export type AppDependencies = CreateLinkDependencies & {
     log: Log;

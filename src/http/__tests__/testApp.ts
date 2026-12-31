@@ -1,7 +1,7 @@
 import type { LinkStore } from "../../domain/linkStore.js";
 import { InMemoryLinkStore } from "../../storage/inMemoryLinkStore.js";
 import { createApp } from "../app.js";
-import { createLogger } from "../logger.js";
+import { createLogger } from "../../logging/logger.js";
 
 type TestAppOptions = {
     micros?: number[];

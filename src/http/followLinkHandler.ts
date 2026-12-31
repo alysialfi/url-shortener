@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { followLink } from "../domain/followLink.js";
 import type { LinkStore } from "../domain/linkStore.js";
 import { errorResponse, type AppEnv } from "./errors.js";
-import type { Log, LogEntry } from "./logger.js";
+import type { Log, LogEntry } from "../logging/logger.js";
 
 export const FOLLOW_LINK_ROUTE = "/s/:code";
 

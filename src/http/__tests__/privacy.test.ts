@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLogger, type LogEntry } from "../logger.js";
+import { createLogger, type LogEntry } from "../../logging/logger.js";
 import { createTestApp } from "./testApp.js";
 
 describe("private logs", () => {

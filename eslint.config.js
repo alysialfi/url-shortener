@@ -28,8 +28,8 @@ export default defineConfig(
                 {
                     patterns: [
                         {
-                            group: ["**/http/**", "**/storage/**", "**/main.js", "hono", "hono/**", "@hono/**"],
-                            message: "Business logic must not import HTTP or storage code (NFR-8).",
+                            group: ["**/http/**", "**/storage/**", "**/logging/**", "**/main.js", "hono", "hono/**", "@hono/**"],
+                            message: "Business logic must not import HTTP, storage or logging code (NFR-8).",
                         },
                     ],
                 },

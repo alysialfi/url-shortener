@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { generateCode } from "./domain/codeGenerator.js";
 import { createApp } from "./http/app.js";
-import { createLogger } from "./http/logger.js";
+import { createLogger } from "./logging/logger.js";
 import { systemMonotonicMicros } from "./http/timing.js";
 import { InMemoryLinkStore } from "./storage/inMemoryLinkStore.js";
 
