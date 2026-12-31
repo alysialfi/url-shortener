@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { systemMonotonicMicros } from "../timing.js";
+import { runScenario, scenarios } from "./scenarios.js";
 import { createTestApp } from "./testApp.js";
 
 const HEADER = "X-Processing-Time-Micros";
@@ -19,6 +20,13 @@ describe("timing header", () => {
 
         expect(response.status).toBe(status);
         expect(response.headers.get(HEADER)).toBe("250");
+    });
+
+    it.each(scenarios)("[NFR-3] is on the $status from $method $path", async (scenario) => {
+        const { response } = await runScenario(scenario);
+
+        expect(response.status).toBe(scenario.status);
+        expect(response.headers.get(HEADER)).toMatch(/^\d+$/);
     });
 
     it("[NFR-3] uses whole microseconds that never go back, even if the wall clock does", () => {
