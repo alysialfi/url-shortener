@@ -6,9 +6,9 @@ import { createTestApp } from "./testApp.js";
 
 const STORED_LINKS = 100_000;
 const REDIRECTS = 1_000;
-const MAX_MEDIAN_MS = 10;
+const MAX_MEDIAN_MS = 0.5;
 
-it("[NFR-5] redirects in at most 10 ms (median) with 100,000 stored links", { timeout: 30_000 }, async () => {
+it("[NFR-5] redirects in at most 0.5 ms (median) with 100,000 stored links", { timeout: 30_000 }, async () => {
     const store: LinkStore = new InMemoryLinkStore();
     const codes = await fillStore(store);
     const { app } = createTestApp({ store });

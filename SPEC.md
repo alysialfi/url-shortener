@@ -74,7 +74,7 @@ Times are UTC. Each request reads the clock once, as `now`.
 - **NFR-2 Private logs.** Logs SHALL be JSON lines with only `time`, `level`, `event`, `method`, `route` (the pattern, such as `/s/:code`), `status`, `duration_micros`, `reason` (the API error code), `error_type` and `deleted_count`. They SHALL never contain an IP address, header, long URL, short code, raw path, body or raw error message.
 - **NFR-3 Timing.** Every response the application produces SHALL carry `X-Processing-Time-Micros`: whole microseconds on a monotonic clock, from when the application starts handling the request until its response is ready to send. Network time is excluded. *Limit:* malformed requests rejected by the HTTP server before the application runs do not carry it.
 - **NFR-4 Concurrency.** After at least 100 concurrent redirects to one link, `click_count` SHALL equal the number of 302 responses if storage reported no failures. Otherwise it can be lower, by at most the number of `click_not_saved` events.
-- **NFR-5 Speed in CI.** With 100,000 stored links, the median of 1,000 redirects, each to a different link, SHALL be at most 10 ms. CI machines vary, so this catches only large slowdowns.
+- **NFR-5 Speed in CI.** With 100,000 stored links, the median of 1,000 redirects, each to a different link, SHALL be at most 0.5 ms. This is low enough to catch a search through every link, and high enough for slower CI machines.
 - **NFR-6 Speed under load.** One instance SHALL serve 500 redirects per second for 60 seconds, across 1,000 of 100,000 stored links, with p99 at most 10 ms and no errors. *Derivation:* A-8 averages about 39 creates and 390 redirects per second, rounded up to 500; peaks are not covered. 10 ms is a starting guess for in-memory storage.
 - **NFR-7 Storage growth.** A link with a 300-character URL (our guess at the average) SHALL take at most 500 bytes as JSON. At A-8's rate, that adds about 50 GB a month before deletions.
 - **NFR-8 Replaceable storage.** Business logic SHALL depend only on `LinkStore` and import no storage or HTTP code. Every `LinkStore` SHALL pass the same test suite, so changing the storage engine requires no change to business logic.
@@ -153,3 +153,4 @@ Changes after approval go here, in the same PR as the code they affect.
 | Date | Requirement | Change | Why |
 |---|---|---|---|
 | 2026-12-31 | NFR-8, NFR-9 | Both are now also verified by `tooling/lintRules`; NFR-9 was `no test` | CI running the linter does not prove that the rules catch bad code, so tests now give the linter bad code |
+| 2027-01-01 | NFR-5 | Median limit lowered from 10 ms to 0.5 ms | Measured: 0.04 ms locally and 0.08 ms in CI. Searching all 100,000 links took 0.9 ms, so the old limit would have missed it |
