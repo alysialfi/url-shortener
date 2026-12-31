@@ -4,7 +4,8 @@ import type { CreateLinkDependencies } from "../domain/createLink.js";
 import { handleCreateLink, limitBody } from "./createLinkHandler.js";
 import { errorResponse, type AppEnv } from "./errors.js";
 import { FOLLOW_LINK_ROUTE, handleFollowLink } from "./followLinkHandler.js";
-import type { Log, LogEntry } from "./logger.js";
+import { handleLinkStats, LINK_STATS_ROUTE } from "./linkStatsHandler.js";
+import type { Log, LogEntry } from "../logging/logger.js";
 
 export type AppDependencies = CreateLinkDependencies & {
     log: Log;
@@ -31,6 +32,7 @@ export function createApp(dependencies: AppDependencies) {
     app.use(ALL_ROUTES, measureAndLog);
     app.post("/links", limitBody, handleCreateLink(dependencies));
     app.get(FOLLOW_LINK_ROUTE, handleFollowLink(dependencies));
+    app.get(LINK_STATS_ROUTE, handleLinkStats(dependencies));
 
     app.notFound((c) => errorResponse(c, "route_not_found"));
     app.onError((_error, c) => errorResponse(c, "internal_error"));

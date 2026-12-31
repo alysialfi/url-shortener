@@ -34,7 +34,14 @@ describe("lint rules", () => {
         ]);
     });
 
-    it.each(["../http/app.js", "../storage/inMemoryLinkStore.js", "../main.js", "hono", "@hono/node-server"])(
+    it.each([
+        "../http/app.js",
+        "../storage/inMemoryLinkStore.js",
+        "../logging/logger.js",
+        "../main.js",
+        "hono",
+        "@hono/node-server",
+    ])(
         "[NFR-8] stops business logic from importing %s",
         async (path) => {
             const code = `import * as x from "${path}"; export const y = x;`;

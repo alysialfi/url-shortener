@@ -93,6 +93,33 @@ export function describeLinkStore(name: string, createStore: () => LinkStore) {
             expect(await createStore().recordClick("aaaaaaa", NOW)).toBe("not_found");
         });
 
+        it("[FR-14] deletes links that expire at or before the given time, keeps the rest, and counts them", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith({ code: "before2", expiresAt: new Date(NOW.getTime() - 1) }));
+            await store.insertIfAbsent(linkWith({ code: "exactly", expiresAt: NOW }));
+            await store.insertIfAbsent(linkWith({ code: "active2", expiresAt: new Date(NOW.getTime() + 1) }));
+
+            expect(await store.deleteExpired(NOW)).toBe(2);
+            expect(await store.find("before2")).toBeNull();
+            expect(await store.find("exactly")).toBeNull();
+            expect(await store.find("active2")).not.toBeNull();
+            expect(await store.recordClick("exactly", NOW)).toBe("not_found");
+        });
+
+        it("[FR-14] loses no click on an active link while expired links are deleted", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith());
+            await store.insertIfAbsent(linkWith({ code: "expired", expiresAt: NOW }));
+
+            await Promise.all([
+                ...Array.from({ length: 50 }, () => store.recordClick("aaaaaaa", NOW)),
+                store.deleteExpired(NOW),
+                ...Array.from({ length: 50 }, () => store.recordClick("aaaaaaa", NOW)),
+            ]);
+
+            expect((await store.find("aaaaaaa"))?.clickCount).toBe(100);
+        });
+
         it("[NFR-4] loses none of 100 simultaneous clicks", async () => {
             const store = createStore();
             await store.insertIfAbsent(linkWith());
