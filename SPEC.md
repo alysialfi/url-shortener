@@ -116,7 +116,7 @@ interface LinkStore {
 
 `domain/expiry` means `src/domain/__tests__/expiry.test.ts`. Test names start with the requirement ID: `[FR-13] is expired exactly at expires_at`.
 
-Status is `planned` until the PR that adds the test makes it `tested`; `no test` rows say why. Once complete, CI fails on a `planned` row, a `tested` row whose files lack a test for it, a `no test` row without a reason, or a test naming an unknown requirement.
+Status is `planned` until the PR that adds the test makes it `tested`; `no test` rows say why. CI fails on a `planned` row, a `tested` row whose files lack a passing test for it, a `no test` row without a reason, or a test that names no known requirement.
 
 | Requirement | Verified by | Status |
 |---|---|---|
@@ -143,7 +143,7 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | NFR-6 | CI machines vary too much; measured by hand and reported in the README | no test |
 | NFR-7 | `domain/recordSize` | tested |
 | NFR-8 | `storage/linkStoreContract`, `tooling/lintRules` | tested |
-| NFR-9 | `tooling/lintRules`, plus the CI workflow itself | planned |
+| NFR-9 | `tooling/lintRules`, `tooling/traceability`, plus the CI workflow itself | tested |
 | NFR-10 | `http/contract` | tested |
 
 ## 7. Change log
