@@ -109,8 +109,8 @@ describe("POST /links", () => {
     });
 
     it("[FR-15] returns 500 when storage fails", async () => {
-        const failing = () => Promise.reject(new Error("storage is down"));
-        const { app } = createTestApp({ store: { insertIfAbsent: failing, find: failing } });
+        const { app, store } = createTestApp();
+        store.insertIfAbsent = () => Promise.reject(new Error("storage is down"));
 
         const response = await post(app, { long_url: URL_OK });
 

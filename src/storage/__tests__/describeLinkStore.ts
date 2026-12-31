@@ -61,5 +61,45 @@ export function describeLinkStore(name: string, createStore: () => LinkStore) {
             expect(results.filter((result) => result === "inserted")).toHaveLength(1);
             expect((await store.find("aaaaaaa"))?.longUrl).toBe(urls[results.indexOf("inserted")]);
         });
+
+        it("[FR-10] treats capital letters as a different code", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith());
+
+            expect(await store.find("AAAAAAA")).toBeNull();
+            expect(await store.recordClick("AAAAAAA", NOW)).toBe("not_found");
+        });
+
+        it("[FR-9] adds one click and its time, and changes nothing else", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith());
+
+            expect(await store.recordClick("aaaaaaa", NOW)).toBe("recorded");
+            expect(await store.find("aaaaaaa")).toEqual(linkWith({ clickCount: 1, lastAccessedAt: NOW }));
+        });
+
+        it("[FR-9] never moves the last access time back", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith());
+            const earlier = new Date(NOW.getTime() - 1);
+
+            await store.recordClick("aaaaaaa", NOW);
+            await store.recordClick("aaaaaaa", earlier);
+
+            expect(await store.find("aaaaaaa")).toMatchObject({ clickCount: 2, lastAccessedAt: NOW });
+        });
+
+        it("[FR-9] reports a click on an unknown code as not found", async () => {
+            expect(await createStore().recordClick("aaaaaaa", NOW)).toBe("not_found");
+        });
+
+        it("[NFR-4] loses none of 100 simultaneous clicks", async () => {
+            const store = createStore();
+            await store.insertIfAbsent(linkWith());
+
+            await Promise.all(Array.from({ length: 100 }, () => store.recordClick("aaaaaaa", NOW)));
+
+            expect((await store.find("aaaaaaa"))?.clickCount).toBe(100);
+        });
     });
 }
