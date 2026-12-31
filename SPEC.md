@@ -134,7 +134,7 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | FR-12 | `http/stats` | planned |
 | FR-13 | `domain/expiry` | planned |
 | FR-14 | `domain/sweep`, `storage/linkStoreContract` | planned |
-| FR-15 | `http/errors` | planned |
+| FR-15 | `http/errors` | tested |
 | NFR-1 | `http/privacy` | planned |
 | NFR-2 | `http/privacy` | planned |
 | NFR-3 | `http/timingHeader` | planned |
@@ -142,8 +142,8 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | NFR-5 | `http/performance` | planned |
 | NFR-6 | CI machines vary too much; measured by hand and reported in the README | no test |
 | NFR-7 | `domain/recordSize` | planned |
-| NFR-8 | `storage/linkStoreContract`, plus a lint rule on imports | planned |
-| NFR-9 | Enforced by the CI workflow itself | no test |
+| NFR-8 | `storage/linkStoreContract`, `tooling/lintRules` | planned |
+| NFR-9 | `tooling/lintRules`, plus the CI workflow itself | planned |
 | NFR-10 | `http/contract` | planned |
 
 ## 7. Change log
@@ -152,4 +152,4 @@ Changes after approval go here, in the same PR as the code they affect.
 
 | Date | Requirement | Change | Why |
 |---|---|---|---|
-| | | None yet | |
+| 2026-12-31 | NFR-8, NFR-9 | Both are now also verified by `tooling/lintRules`; NFR-9 was `no test` | CI running the linter does not prove that the rules catch bad code, so tests now give the linter bad code |
