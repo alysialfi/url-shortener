@@ -11,7 +11,8 @@ type TestAppOptions = {
 
 /** An app whose log lines, clocks, codes and storage the test controls. `/boom` always fails unexpectedly. */
 export function createTestApp(options: TestAppOptions = {}) {
-    const now = () => new Date("2027-01-01T09:00:00.000Z");
+    const clock = { now: new Date("2027-01-01T09:00:00.000Z") };
+    const now = () => clock.now;
     const lines: string[] = [];
     const micros = [...(options.micros ?? [])];
     const store = options.store ?? new InMemoryLinkStore();
@@ -27,5 +28,5 @@ export function createTestApp(options: TestAppOptions = {}) {
         throw new TypeError("secret detail from 203.0.113.77");
     });
     const logs = () => lines.map((line) => JSON.parse(line) as Record<string, unknown>);
-    return { app, store, lines, logs };
+    return { app, store, clock, lines, logs };
 }

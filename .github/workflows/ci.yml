@@ -25,6 +25,6 @@ jobs:
       - name: Type check
         run: npm run typecheck
       - name: Tests
-        run: npm test
+        run: npm test -- --reporter=verbose
       - name: Build
         run: npm run build
