@@ -28,6 +28,12 @@ describe("lint rules", () => {
         expect(await brokenRules("src/http/x.ts", functionWithComplexity(11))).toEqual(["complexity"]);
     });
 
+    it("[FR-6] rejects Math.random, which is predictable", async () => {
+        expect(await brokenRules("src/domain/x.ts", "export const x = Math.random();")).toEqual([
+            "no-restricted-properties",
+        ]);
+    });
+
     it.each(["../http/app.js", "../storage/inMemoryLinkStore.js", "../main.js", "hono", "@hono/node-server"])(
         "[NFR-8] stops business logic from importing %s",
         async (path) => {

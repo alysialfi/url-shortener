@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import type { Link } from "../../domain/link.js";
+import type { LinkStore } from "../../domain/linkStore.js";
+
+const NOW = new Date("2027-01-01T09:00:00.000Z");
+
+function linkWith(overrides: Partial<Link> = {}): Link {
+    return {
+        code: "aaaaaaa",
+        longUrl: "https://example.com/",
+        createdAt: NOW,
+        expiresAt: new Date("2027-01-02T09:00:00.000Z"),
+        clickCount: 0,
+        lastAccessedAt: null,
+        ...overrides,
+    };
+}
+
+/** The guarantees in SPEC.md section 5. Every LinkStore, including a future database, must pass this suite. */
+export function describeLinkStore(name: string, createStore: () => LinkStore) {
+    describe(`LinkStore: ${name}`, () => {
+        it("[NFR-8] finds a stored link with every field unchanged", async () => {
+            const store = createStore();
+
+            expect(await store.insertIfAbsent(linkWith())).toBe("inserted");
+            expect(await store.find("aaaaaaa")).toEqual(linkWith());
+        });
+
+        it("[NFR-8] returns null for an unknown code", async () => {
+            expect(await createStore().find("aaaaaaa")).toBeNull();
+        });
+
+        it("[NFR-8] keeps the stored link safe from changes to the objects passed in or returned", async () => {
+            const store = createStore();
+            const inserted = linkWith();
+            await store.insertIfAbsent(inserted);
+            inserted.clickCount = 99;
+            inserted.expiresAt.setTime(0);
+
+            const found = await store.find("aaaaaaa");
+            if (found) found.longUrl = "https://changed.example/";
+
+            expect(await store.find("aaaaaaa")).toEqual(linkWith());
+        });
+
+        it("[FR-7] refuses a taken code, even of an expired link, and leaves that link unchanged", async () => {
+            const store = createStore();
+            const expired = linkWith({ expiresAt: new Date("2000-01-01T00:00:00.000Z") });
+            await store.insertIfAbsent(expired);
+
+            expect(await store.insertIfAbsent(linkWith({ longUrl: "https://other.example/" }))).toBe("code_taken");
+            expect(await store.find("aaaaaaa")).toEqual(expired);
+        });
+
+        it("[FR-7] lets exactly one of 100 simultaneous inserts have a code", async () => {
+            const store = createStore();
+            const urls = Array.from({ length: 100 }, (_, i) => `https://example.com/${String(i)}`);
+
+            const results = await Promise.all(urls.map((longUrl) => store.insertIfAbsent(linkWith({ longUrl }))));
+
+            expect(results.filter((result) => result === "inserted")).toHaveLength(1);
+            expect((await store.find("aaaaaaa"))?.longUrl).toBe(urls[results.indexOf("inserted")]);
+        });
+    });
+}
