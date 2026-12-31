@@ -28,7 +28,7 @@ describe("traceability check", () => {
     });
 
     it("[NFR-9] accepts `no test` with a reason", () => {
-        const spec = specWith(["| NFR-6 | Measured by hand | no test |"], ["NFR-6 Speed."]).replace("NFR-6 Speed.", "NFR-6");
+        const spec = specWith(["| NFR-6 | Measured by hand | no test |"], ["NFR-6"]);
 
         expect(findProblems(spec, [])).toEqual([]);
     });
@@ -39,7 +39,7 @@ describe("traceability check", () => {
         [
             "a row for an unknown requirement",
             specWith(["| FR-1 | `domain/expiry` | tested |", "| FR-2 | `domain/expiry` | tested |"]),
-            [goodTest, test("[FR-2] works")],
+            [goodTest],
             "FR-2 is in the matrix but not in the spec",
         ],
         [
