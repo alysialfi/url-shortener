@@ -1,16 +1,27 @@
 import { serve } from "@hono/node-server";
+import { generateCode } from "./domain/codeGenerator.js";
 import { createApp } from "./http/app.js";
 import { createLogger } from "./http/logger.js";
 import { systemMonotonicMicros } from "./http/timing.js";
+import { InMemoryLinkStore } from "./storage/inMemoryLinkStore.js";
 
-const DEFAULT_PORT = 3000;
+const port = Number(process.env.PORT ?? 3000);
+const baseUrl = (process.env.BASE_URL ?? `http://localhost:${String(port)}`).replace(/\/+$/, "");
+const now = () => new Date();
 
 const log = createLogger({
     write: (line) => process.stdout.write(`${line}\n`),
-    now: () => new Date(),
+    now,
 });
-const app = createApp({ log, monotonicMicros: systemMonotonicMicros });
+const app = createApp({
+    log,
+    monotonicMicros: systemMonotonicMicros,
+    baseUrl,
+    store: new InMemoryLinkStore(),
+    now,
+    generateCode,
+});
 
-serve({ fetch: app.fetch, port: Number(process.env.PORT ?? DEFAULT_PORT) }, () => {
+serve({ fetch: app.fetch, port }, () => {
     log({ level: "info", event: "started" });
 });
