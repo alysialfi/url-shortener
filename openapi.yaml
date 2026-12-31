@@ -1,0 +1,284 @@
+openapi: 3.1.0
+info:
+  title: URL Shortener
+  version: 1.0.0
+  description: >-
+    HTTP contract for the URL shortener. SPEC.md defines the behaviour; FR and NFR
+    numbers refer to it. Any path or method not listed here returns 404 with the
+    `Error` body and the code `route_not_found` (FR-15).
+servers:
+  - url: http://localhost:3000
+    description: Local development
+security: []
+
+paths:
+  /links:
+    post:
+      operationId: createLink
+      summary: Create a short link
+      requestBody:
+        required: true
+        description: At most 16 KiB (FR-5).
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLinkRequest"
+      responses:
+        "201":
+          description: The link was created (FR-1).
+          headers:
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedLink"
+        "400":
+          description: The body, `long_url` or `ttl_seconds` is invalid (FR-3, FR-4, FR-5).
+          headers:
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Error"
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            enum:
+                              - body_invalid
+                              - url_invalid
+                              - url_too_long
+                              - url_scheme_not_allowed
+                              - url_has_credentials
+                              - ttl_invalid
+        "413":
+          description: The body is over 16 KiB (FR-5).
+          headers:
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Error"
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            const: body_too_large
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: Five generated codes were all taken (FR-7). The caller can try again.
+          headers:
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Error"
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            const: code_unavailable
+
+  /s/{code}:
+    get:
+      operationId: followLink
+      summary: Count the click and redirect to the long URL
+      parameters:
+        - $ref: "#/components/parameters/Code"
+      responses:
+        "302":
+          description: The link is active (FR-8). Sent even if the click could not be saved (FR-11).
+          headers:
+            Location:
+              description: The stored long URL.
+              required: true
+              schema:
+                $ref: "#/components/schemas/LongUrl"
+            Cache-Control:
+              description: Stops caching, so repeat clicks reach the service.
+              required: true
+              schema:
+                type: string
+                const: no-store
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+        "404":
+          $ref: "#/components/responses/LinkNotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /stats/{code}:
+    get:
+      operationId: getLinkStats
+      summary: Read a link's click count and dates
+      parameters:
+        - $ref: "#/components/parameters/Code"
+      responses:
+        "200":
+          description: The link is active (FR-12).
+          headers:
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkStats"
+        "404":
+          $ref: "#/components/responses/LinkNotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  parameters:
+    Code:
+      name: code
+      in: path
+      required: true
+      description: >-
+        A short code. A value that does not match the `Code` schema returns 404,
+        not 400 (FR-10).
+      schema:
+        type: string
+      example: k7m2xq9
+
+  headers:
+    ProcessingTime:
+      description: Whole microseconds the application spent on the request (NFR-3).
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+
+  responses:
+    LinkNotFound:
+      description: The code is unknown, expired or impossible (FR-10).
+      headers:
+        X-Processing-Time-Micros:
+          $ref: "#/components/headers/ProcessingTime"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        const: link_not_found
+    InternalError:
+      description: An unexpected failure, such as unavailable storage (FR-11, FR-15).
+      headers:
+        X-Processing-Time-Micros:
+          $ref: "#/components/headers/ProcessingTime"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        const: internal_error
+
+  schemas:
+    Code:
+      type: string
+      description: 7 characters, without 0, O, I, l or 1 (FR-6).
+      pattern: "^[2-9a-km-z]{7}$"
+      example: k7m2xq9
+
+    Timestamp:
+      type: string
+      format: date-time
+      description: UTC, with milliseconds.
+      pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+      example: "2027-01-01T09:00:00.000Z"
+
+    LongUrl:
+      type: string
+      description: An http or https URL in standard form (FR-2).
+      pattern: "^https?://"
+      maxLength: 2048
+      example: https://example.com/docs?page=2
+
+    CreateLinkRequest:
+      type: object
+      additionalProperties: false
+      required: [long_url]
+      properties:
+        long_url:
+          type: string
+          description: An absolute http or https URL without a username or password (FR-3).
+          minLength: 1
+          maxLength: 2048
+          example: https://example.com/docs?page=2
+        ttl_seconds:
+          type: integer
+          description: How long the link stays active (FR-4).
+          minimum: 60
+          maximum: 2592000
+          default: 86400
+
+    CreatedLink:
+      type: object
+      additionalProperties: false
+      required: [code, short_url, long_url, created_at, expires_at]
+      properties:
+        code:
+          $ref: "#/components/schemas/Code"
+        short_url:
+          type: string
+          format: uri
+          example: http://localhost:3000/s/k7m2xq9
+        long_url:
+          $ref: "#/components/schemas/LongUrl"
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+        expires_at:
+          $ref: "#/components/schemas/Timestamp"
+
+    LinkStats:
+      type: object
+      additionalProperties: false
+      required: [long_url, created_at, expires_at, click_count, last_accessed_at]
+      properties:
+        long_url:
+          $ref: "#/components/schemas/LongUrl"
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+        expires_at:
+          $ref: "#/components/schemas/Timestamp"
+        click_count:
+          type: integer
+          minimum: 0
+        last_accessed_at:
+          description: Null before the first click.
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Stable name for programs to check.
+            message:
+              type: string
+              description: Fixed text for people. Never repeats the input.
