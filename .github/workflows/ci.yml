@@ -26,5 +26,18 @@ jobs:
         run: npm run typecheck
       - name: Tests
         run: npm test -- --reporter=verbose --silent=false
+      - name: Traceability (every requirement has a passing test or a reason)
+        run: npm run check:traceability
       - name: Build
         run: npm run build
+
+  container:
+    name: Container
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --tag url-shortener .
+      - name: Check that it is not root and works
+        run: scripts/check-container.sh url-shortener

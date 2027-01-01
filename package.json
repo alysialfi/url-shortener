@@ -12,7 +12,8 @@
     "start": "node dist/main.js",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --reporter=default --reporter=json --outputFile.json=test-results.json",
+    "check:traceability": "node src/tooling/traceability.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",
