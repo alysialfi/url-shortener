@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --reporter=default --reporter=json --outputFile.json=test-results.json",
-    "check:traceability": "node src/tooling/traceability.ts"
+    "check:traceability": "node src/tooling/traceability.ts",
+    "load-test": "npm run build && node src/tooling/loadTest.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",
@@ -22,8 +23,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^24.19.5",
     "ajv": "^8.21.0",
+    "autocannon": "^9.0.0",
     "eslint": "^10.17.0",
     "typescript": "~6.0",
     "typescript-eslint": "^8.79.0",
