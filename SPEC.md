@@ -6,7 +6,7 @@ Status: approved 2026-12-31. HTTP contract: [`openapi.yaml`](openapi.yaml).
 
 The service turns a long URL into a short code that is easy to read out over the phone, redirects anyone who opens it, and counts the clicks. It is for a product team that shares short-lived links.
 
-**Non-goals:** custom aliases; accounts and authentication; editing or deleting links; analytics beyond a click count (referrer, browser, location, unique visitors); destination safety checks; rate limiting; a user interface beyond one page (FR-16); public hosting; a real database.
+**Non-goals:** custom aliases; accounts and authentication; editing or deleting links; analytics beyond a click count (referrer, browser, location, unique visitors); destination safety checks; rate limiting in the app; a user interface beyond one page (FR-16); hosting or a database for full traffic.
 
 **Terms**
 
@@ -85,6 +85,7 @@ Times are UTC. Each request reads the clock once, as `now`.
 - **NFR-8 Replaceable storage.** Business logic SHALL depend only on `LinkStore` and import no storage or HTTP code. Every `LinkStore` SHALL pass the same test suite, so changing the storage engine requires no change to business logic.
 - **NFR-9 Quality gates.** CI SHALL fail on any lint warning, strict-mode type error, `any`, function above cyclomatic complexity 10, failing test, traceability gap, or container image that runs as root.
 - **NFR-10 Contract.** Running-service responses SHALL match `openapi.yaml` for every documented status code.
+- **NFR-11 Links survive restarts.** WHEN `DB_PATH` is set THE SYSTEM SHALL keep links in that SQLite file, so they are still there after a restart. Otherwise links stay in memory. *Limit:* one instance only.
 
 ## 5. Interface contracts
 
@@ -152,6 +153,7 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | NFR-8 | `storage/linkStoreContract`, `tooling/lintRules` | tested |
 | NFR-9 | `tooling/lintRules`, `tooling/traceability`, plus the CI workflow itself | tested |
 | NFR-10 | `http/contract` | tested |
+| NFR-11 | `storage/sqliteLinkStore` | tested |
 
 ## 7. Change log
 
@@ -162,3 +164,4 @@ Changes after approval go here, in the same PR as the code they affect.
 | 2026-12-31 | NFR-8, NFR-9 | Both are now also verified by `tooling/lintRules`; NFR-9 was `no test` | CI running the linter does not prove that the rules catch bad code, so tests now give the linter bad code |
 | 2027-01-01 | NFR-5 | Median limit lowered from 10 ms to 0.5 ms | Measured: 0.04 ms locally and 0.08 ms in CI. Searching all 100,000 links took 0.9 ms, so the old limit would have missed it |
 | 2027-01-01 | FR-16, FR-17 | Added one web page; a user interface was a non-goal | People can create and check links without using the API directly |
+| 2027-01-01 | NFR-11 | Added SQLite storage and a small public demo, on the `vps-demo` branch only | The demo must keep its links. DynamoDB is still the plan for full traffic |

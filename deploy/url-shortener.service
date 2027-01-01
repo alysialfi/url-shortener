@@ -1,0 +1,31 @@
+[Unit]
+Description=URL shortener
+After=network.target
+
+[Service]
+User=url-shortener
+EnvironmentFile=/etc/url-shortener.env
+WorkingDirectory=/opt/url-shortener/current
+ExecStart=/usr/bin/node dist/main.js
+Restart=always
+RestartSec=2
+StateDirectory=url-shortener
+StateDirectoryMode=0700
+MemoryMax=400M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+# The app only talks to nginx on this machine.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

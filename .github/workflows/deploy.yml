@@ -1,0 +1,51 @@
+name: Deploy the demo
+
+on:
+  push:
+    branches: [vps-demo]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to the VPS
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: vps-demo
+      url: https://url.alysialfi.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build the release
+        run: |
+          npm ci
+          npm run build
+          npm prune --omit=dev
+          tar -czf release.tgz dist node_modules package.json
+      - name: Install it, or go back to the previous release if it does not start
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.VPS_TARGET }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key can only run the deploy script, which reads the release from standard input.
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=20 "$TARGET" < release.tgz
+      - name: Check the public address
+        run: |
+          status="$(curl --silent --show-error --retry 5 --retry-all-errors --max-time 15 --output /dev/null --write-out '%{http_code}' https://url.alysialfi.com/)"
+          test "$status" = 200

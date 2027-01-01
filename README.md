@@ -25,12 +25,24 @@ curl -i localhost:3000/s/<code>
 curl localhost:3000/stats/<code>
 ```
 
-`PORT` changes the port, and `BASE_URL` sets the address used in short links.
+`PORT` changes the port, `HOST` the network address to listen on, and `BASE_URL` the address used in short links. `DB_PATH` keeps links in a SQLite file; without it they stay in memory.
+
+## Demo server
+
+This branch, `vps-demo`, runs at <https://url.alysialfi.com>. It is a side project: it is never merged to `main`, which keeps the original scope.
+
+Every push to `vps-demo` runs all checks, then [deploys](.github/workflows/deploy.yml). If the new release does not start, the server goes back to the previous one. To bring in new work from `main`:
+
+```sh
+git switch vps-demo && git pull && git merge origin/main && git push
+```
+
+[`deploy/`](deploy) holds the server's files: the nginx site with HTTPS and rate limits, the systemd service, its settings, and the deploy script.
 
 ## What was built, stubbed and cut
 
 - **Built:** the three endpoints, a web page for them, expiry with cleanup, safe counting under concurrent clicks, and CI that fails if a requirement has no passing test.
-- **Stubbed:** storage is in memory behind the `LinkStore` interface. A restart deletes every link.
+- **Stubbed:** storage is in memory behind the `LinkStore` interface, or in one SQLite file for the demo.
 - **Left out:** rate limiting, abuse checks, login, custom aliases, monitoring and graceful shutdown. Add the first two before making this public.
 
 ## Why in-memory storage is not enough

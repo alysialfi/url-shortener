@@ -1,0 +1,43 @@
+#!/bin/bash
+# Installs a release (a .tgz on standard input) and goes back to the previous one if the new one does not work.
+# Runs as the "deploy" user, which may restart the service but has no other admin rights.
+set -euo pipefail
+cd /opt/url-shortener
+exec 9>.deploy.lock
+flock -w 120 9 || { echo "Another deploy is still running"; exit 1; }
+
+release="releases/$(date -u +%Y%m%dT%H%M%SZ)"
+previous="$(readlink current || true)"
+mkdir "$release"
+trap 'rm -rf "$release"' ERR
+head -c 50M | tar -xzf - -C "$release" --no-same-owner --no-same-permissions
+test -f "$release/dist/main.js"
+chmod -R go+rX "$release"
+trap - ERR
+
+activate() {
+  ln -sfn "$1" current.new && mv -T current.new current
+  sudo /usr/bin/systemctl restart url-shortener
+}
+healthy() {
+  for _ in {1..30}; do
+    [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/stats/2222222)" = 404 ] && return 0
+    sleep 0.5
+  done
+  return 1
+}
+
+activate "$release"
+if healthy; then
+  echo "Deployed $release"
+  # Keeps the five newest releases.
+  ls -1d releases/* | sort | head -n -5 | xargs -r rm -rf
+  exit 0
+fi
+echo "The new release did not start"
+if [ -n "$previous" ]; then
+  activate "$previous"
+  healthy && echo "Went back to $previous" || echo "The previous release did not start either"
+fi
+rm -rf "$release"
+exit 1
