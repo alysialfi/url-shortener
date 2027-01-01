@@ -12,6 +12,27 @@ servers:
 security: []
 
 paths:
+  /:
+    get:
+      operationId: getPage
+      summary: Show the web page for creating and checking links
+      responses:
+        "200":
+          description: The page (FR-16).
+          headers:
+            Content-Security-Policy:
+              description: Lets the page contact only this service.
+              required: true
+              schema:
+                type: string
+                pattern: "^default-src 'none'; "
+            X-Processing-Time-Micros:
+              $ref: "#/components/headers/ProcessingTime"
+          content:
+            text/html:
+              schema:
+                type: string
+
   /links:
     post:
       operationId: createLink

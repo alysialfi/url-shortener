@@ -31,6 +31,7 @@ const validBody = JSON.stringify({ long_url: PRIVATE_URL });
 
 /** One request for every status code that openapi.yaml documents. contract.test.ts checks that none is missing. */
 export const scenarios: Scenario[] = [
+    { path: "/", method: "get", status: 200, url: "/" },
     { path: "/links", method: "post", status: 201, url: "/links", body: validBody },
     { path: "/links", method: "post", status: 400, url: "/links", body: '{"long_url":"ftp://url-path.example"}' },
     { path: "/links", method: "post", status: 413, url: "/links", body: validBody.padEnd(16_385, " ") },

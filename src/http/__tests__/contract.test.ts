@@ -84,9 +84,12 @@ describe("API contract", () => {
             expect(header.required, `${name} is documented as required`).toBe(true);
             expect(errorsIn(headerAjv, header.schema, response.headers.get(name)), name).toEqual([]);
         }
-        if (spec.content) {
-            expect(response.headers.get("Content-Type")).toContain("application/json");
-            expect(errorsIn(bodyAjv, spec.content["application/json"]?.schema, JSON.parse(body))).toEqual([]);
+        const [content] = Object.entries(spec.content ?? {});
+        if (content) {
+            const [mediaType, { schema }] = content;
+            expect(response.headers.get("Content-Type")).toContain(mediaType);
+            const value: unknown = mediaType === "application/json" ? JSON.parse(body) : body;
+            expect(errorsIn(bodyAjv, schema, value)).toEqual([]);
         } else {
             expect(body).toBe("");
         }

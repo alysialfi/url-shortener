@@ -3,7 +3,6 @@ import { createTestApp } from "./testApp.js";
 
 describe("errors", () => {
     it.each([
-        ["GET", "/"],
         ["GET", "/nothing-here"],
         ["DELETE", "/nothing-here"],
     ])("[FR-15] answers %s %s with 404 route_not_found", async (method, path) => {

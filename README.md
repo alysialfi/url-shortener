@@ -17,6 +17,8 @@ Or with Docker. `--init` lets it stop quickly:
 docker build -t url-shortener . && docker run --init --rm -p 3000:3000 url-shortener
 ```
 
+Open <http://localhost:3000> to create and check links in the browser, or use the API:
+
 ```sh
 curl localhost:3000/links -d '{"long_url":"https://example.com/docs","ttl_seconds":3600}'
 curl -i localhost:3000/s/<code>
@@ -27,7 +29,7 @@ curl localhost:3000/stats/<code>
 
 ## What was built, stubbed and cut
 
-- **Built:** the three endpoints, expiry with cleanup, safe counting under concurrent clicks, and CI that fails if a requirement has no passing test.
+- **Built:** the three endpoints, a web page for them, expiry with cleanup, safe counting under concurrent clicks, and CI that fails if a requirement has no passing test.
 - **Stubbed:** storage is in memory behind the `LinkStore` interface. A restart deletes every link.
 - **Left out:** rate limiting, abuse checks, login, custom aliases, monitoring and graceful shutdown. Add the first two before making this public.
 

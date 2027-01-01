@@ -6,7 +6,7 @@ Status: approved 2026-12-31. HTTP contract: [`openapi.yaml`](openapi.yaml).
 
 The service turns a long URL into a short code that is easy to read out over the phone, redirects anyone who opens it, and counts the clicks. It is for a product team that shares short-lived links.
 
-**Non-goals:** custom aliases; accounts and authentication; editing or deleting links; analytics beyond a click count (referrer, browser, location, unique visitors); destination safety checks; rate limiting; a user interface; public hosting; a real database.
+**Non-goals:** custom aliases; accounts and authentication; editing or deleting links; analytics beyond a click count (referrer, browser, location, unique visitors); destination safety checks; rate limiting; a user interface beyond one page (FR-16); public hosting; a real database.
 
 **Terms**
 
@@ -65,6 +65,11 @@ Times are UTC. Each request reads the clock once, as `now`.
 - **FR-13** WHEN a link is created THE SYSTEM SHALL set `expires_at` to `created_at` plus the TTL and never change it. The link is active 1 ms before `expires_at` and expired exactly at it.
 - **FR-14** WHEN 60 seconds have passed since the last sweep started THE SYSTEM SHALL start a new one, deleting every expired link and no active link. WHEN a sweep fails THE SYSTEM SHALL log it, keep serving requests, and run the next sweep as usual.
 - **FR-15** WHEN a request fails THE SYSTEM SHALL return `{"error": {"code", "message"}}`, where `message` is fixed text per code and never repeats input or internal details. An unknown path or method returns 404 `route_not_found`; an unexpected failure returns 500 `internal_error`.
+
+**Web page**
+
+- **FR-16** WHEN `GET /` is requested THE SYSTEM SHALL return 200 with one HTML page that loads nothing from other sites, so visitors' IP addresses reach only this service. Its `Content-Security-Policy` enforces this.
+- **FR-17** WHEN a visitor submits a long URL and a lifetime (1 hour, 1 day, 7 days or 30 days; 1 day by default) THE PAGE SHALL create the link through `POST /links` and show its short URL, its code one character at a time, and its expiry. WHEN a visitor submits a code or a short URL THE PAGE SHALL show the click count, last click, long URL and expiry from `GET /stats/{code}`, without correcting the code. WHEN a request fails THE PAGE SHALL say what to do about it, and show no earlier result.
 
 *Cleanup trade-off (hybrid):* checking expiry on every read keeps answers correct but never frees space for unopened links. A sweep alone would serve expired links between runs. With both, a late sweep costs only storage.
 
@@ -135,6 +140,8 @@ Status is `planned` until the PR that adds the test makes it `tested`; `no test`
 | FR-13 | `domain/expiry` | tested |
 | FR-14 | `domain/sweep`, `storage/linkStoreContract`, `logging/sweepLog` | tested |
 | FR-15 | `http/errors` | tested |
+| FR-16 | `http/page` | tested |
+| FR-17 | `http/page` | tested |
 | NFR-1 | `http/privacy` | tested |
 | NFR-2 | `http/privacy` | tested |
 | NFR-3 | `http/timingHeader` | tested |
@@ -154,3 +161,4 @@ Changes after approval go here, in the same PR as the code they affect.
 |---|---|---|---|
 | 2026-12-31 | NFR-8, NFR-9 | Both are now also verified by `tooling/lintRules`; NFR-9 was `no test` | CI running the linter does not prove that the rules catch bad code, so tests now give the linter bad code |
 | 2027-01-01 | NFR-5 | Median limit lowered from 10 ms to 0.5 ms | Measured: 0.04 ms locally and 0.08 ms in CI. Searching all 100,000 links took 0.9 ms, so the old limit would have missed it |
+| 2027-01-01 | FR-16, FR-17 | Added one web page; a user interface was a non-goal | People can create and check links without using the API directly |
